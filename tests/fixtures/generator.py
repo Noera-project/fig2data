@@ -1,6 +1,7 @@
 # tests/fixtures/generator.py
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -56,7 +57,7 @@ def make_line_fixture(out_path, *, x_scale: Literal["linear", "log"] = "linear",
             x = np.linspace(x_range[0], x_range[1], n_points)
         y = np.linspace(y_range[0], y_range[1], n_points)   # deterministic ramp
         if noise:
-            rng = np.random.default_rng(abs(hash(_hex(c))) % (2**32))
+            rng = np.random.default_rng(int.from_bytes(hashlib.sha256(bytes(c)).digest()[:8], "big") % (2**32))
             y = y + rng.normal(0, noise, size=n_points)
         ax.plot(x, y, color=np.array(c) / 255, linewidth=2)
         gts.append({"color": _hex(c), "x": x.tolist(), "y": y.tolist()})
