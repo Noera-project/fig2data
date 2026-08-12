@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Region(BaseModel):
@@ -38,7 +38,7 @@ class AxisTransform(BaseModel):
     a: float
     b: float
     unit: str | None = None
-    anchors: list[Anchor] = ()
+    anchors: list[Anchor] = Field(default_factory=list)
     r2: float | None = None
 
 
@@ -51,7 +51,7 @@ class TransformDoc(BaseModel):
 
 class AxisValues(BaseModel):
     unit: str | None = None
-    values: list[float] = ()
+    values: list[float] = Field(default_factory=list)
 
 
 class Series(BaseModel):
@@ -68,10 +68,10 @@ class Series(BaseModel):
 class Provenance(BaseModel):
     image_sha256: str
     plot_region: Region | None = None
-    anchors_x: list[Anchor] = ()
-    anchors_y: list[Anchor] = ()
-    calibrate_r2: dict[str, float] = {}
-    extractor_params: dict = {}
+    anchors_x: list[Anchor] = Field(default_factory=list)
+    anchors_y: list[Anchor] = Field(default_factory=list)
+    calibrate_r2: dict[str, float] = Field(default_factory=dict)
+    extractor_params: dict = Field(default_factory=dict)
     overlay_png: str | None = None
 
 
