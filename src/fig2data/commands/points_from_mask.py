@@ -20,7 +20,7 @@ def _region(s):
 @click.argument("path")
 @click.option("--color", required=True)
 @click.option("--hsl-tol", default=15.0, type=float)
-@click.option("--transform", "tf_path", required=True, help="transform.json")
+@click.option("--transform", "tf_path", default=None, help="transform.json (optional; validated if provided, not applied in v1)")
 @click.option("--mode", type=click.Choice(["line", "scatter"]), default="line")
 @click.option("--region", "region_s", default=None)
 @click.option("--overlay", "overlay_path", default=None)
@@ -31,9 +31,10 @@ def points_from_mask(ctx, path, color, hsl_tol, tf_path, mode, region_s,
     """Extract (x, y) pixel points from a color mask (line or scatter)."""
     try:
         img = coreio.load_rgb(path)
-        # Load + validate the transform to fail fast on a missing/bad file;
-        # v1 emits raw pixel points and does not yet apply the transform here.
-        _tdoc = TransformDoc.model_validate_json(Path(tf_path).read_text())
+        # transform is optional in v1: when provided, validate it (fail fast on
+        # a missing/bad file); it is NOT applied — output is raw pixel points.
+        if tf_path:
+            TransformDoc.model_validate_json(Path(tf_path).read_text())
     except FileNotFoundError as e:
         click.echo(ctx.obj["fmt"](
             error("read_failed", str(e), "check path/transform")))

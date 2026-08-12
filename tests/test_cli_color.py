@@ -41,3 +41,35 @@ def test_palette_and_mask_and_points(tmp_path):
     env3 = json.loads(r3.output)
     assert env3["status"] == "ok"
     assert len(env3["result"]["points"]) == 25 * 50
+
+
+def test_mask_color_zero_count_is_warning(tmp_path):
+    p = tmp_path / "f.png"
+    _img(str(p))
+    r = CliRunner().invoke(main, ["mask-color", str(p), "--color", "#00ff00",
+                                   "--hsl-tol", "10", "--json"])
+    assert r.exit_code == 0
+    env = json.loads(r.output)
+    assert env["status"] == "warning"
+    assert env["result"]["count"] == 0
+    assert "reason" in env["warning"]
+
+
+def test_points_from_mask_transform_optional(tmp_path):
+    p = tmp_path / "f.png"
+    _img(str(p))
+    r = CliRunner().invoke(main, ["points-from-mask", str(p), "--color", "#dc1414",
+                                   "--hsl-tol", "20", "--mode", "scatter", "--json"])
+    assert r.exit_code == 0
+    env = json.loads(r.output)
+    assert env["status"] == "ok"
+    assert len(env["result"]["points"]) == 25 * 50
+
+
+def test_points_from_mask_read_failed(tmp_path):
+    missing = tmp_path / "nope.png"
+    r = CliRunner().invoke(main, ["points-from-mask", str(missing), "--color", "#dc1414",
+                                   "--mode", "scatter", "--json"])
+    assert r.exit_code == 1
+    env = json.loads(r.output)
+    assert env["error"]["code"] == "read_failed"
