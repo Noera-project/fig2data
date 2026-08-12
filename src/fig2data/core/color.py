@@ -34,7 +34,7 @@ def palette(
     order = np.argsort(-counts)
     out = []
     for i in order:
-        r, g, b = (round(c) for c in centers[i])
+        r, g, b = (max(0, min(255, round(c))) for c in centers[i])
         out.append((f"#{r:02x}{g:02x}{b:02x}", int(counts[i])))
     return out
 

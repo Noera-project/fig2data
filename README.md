@@ -36,7 +36,7 @@ accept `--overlay out.png` to render point/mask annotations for agent self-check
 3. fig2data detect-ticks fig.png --axis x --region <x-axis bbox> --overlay x-ticks.png
 4. fig2data calibrate fig.png --axis x --scale linear --anchor px=A,v=0 --anchor px=B,v=100 --save tf.json
    fig2data calibrate fig.png --axis y --scale log   --anchor ... --merge-into tf.json
-5. fig2data trace-line fig.png --color "#d62728" --transform tf.json --out s.json --overlay ov.png
+5. fig2data trace-line fig.png --color "#d62728" --transform tf.json --overlay ov.png
 6. agent reads ov.png with its vision; if misaligned, adjust color/region/anchors and retry.
 ```
 
