@@ -3,6 +3,8 @@ import json as _json
 import click
 
 from fig2data import __version__
+from fig2data.commands import calibrate as _calibrate
+from fig2data.commands import detect_ticks as _detect_ticks
 from fig2data.commands import inspect as _inspect
 
 
@@ -20,6 +22,8 @@ def main(ctx):
 
 
 main.add_command(_inspect.inspect)
+main.add_command(_detect_ticks.detect_ticks)
+main.add_command(_calibrate.calibrate)
 
 
 if __name__ == "__main__":
