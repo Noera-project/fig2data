@@ -18,7 +18,8 @@ def inspect(ctx, path, as_json):
     except FileNotFoundError as e:
         click.echo(ctx.obj["fmt"](error("read_failed", str(e), "check path")))
         ctx.exit(1)
-    w, h = coreio.image_size(img)
-    result = {"path": path, "sha256": coreio.file_sha256(path),
-              "size": [w, h], "dpi": coreio.dpi_of(path)}
-    click.echo(ctx.obj["fmt"](ok(result)))
+    else:
+        w, h = coreio.image_size(img)
+        result = {"path": path, "sha256": coreio.file_sha256(path),
+                  "size": [w, h], "dpi": coreio.dpi_of(path)}
+        click.echo(ctx.obj["fmt"](ok(result)))

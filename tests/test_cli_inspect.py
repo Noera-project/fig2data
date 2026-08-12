@@ -16,3 +16,13 @@ def test_inspect(tmp_path):
     assert env["status"] == "ok"
     assert env["result"]["size"] == [30, 20]
     assert len(env["result"]["sha256"]) == 64
+
+
+def test_inspect_missing_file(tmp_path):
+    missing = tmp_path / "nope.png"
+    r = CliRunner().invoke(main, ["inspect", str(missing), "--json"])
+    assert r.exit_code == 1
+    env = json.loads(r.output)
+    assert env["status"] == "error"
+    assert env["error"]["code"] == "read_failed"
+    assert "hint" in env["error"]
