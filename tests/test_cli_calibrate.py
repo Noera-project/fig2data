@@ -33,3 +33,45 @@ def test_detect_ticks_then_calibrate(tmp_path):
     assert doc["axes"]["x"]["scale"] == "linear"
     assert abs(doc["axes"]["x"]["a"] - 1.0) < 1e-6   # (80-0)/(90-10) = 1.0
     assert abs(doc["axes"]["x"]["b"] + 10.0) < 1e-6  # 0 - 1*10
+
+
+def test_calibrate_too_few_anchors(tmp_path):
+    p = tmp_path / "f.png"
+    Image.fromarray(np.zeros((10, 10, 3), dtype=np.uint8)).save(p)
+    r = CliRunner().invoke(main, ["calibrate", str(p), "--axis", "x",
+                                   "--anchor", "px=0,v=0", "--json"])
+    assert r.exit_code == 1
+    env = json.loads(r.output)
+    assert env["status"] == "error"
+    assert env["error"]["code"] == "too_few_anchors"
+
+
+def test_calibrate_read_failed(tmp_path):
+    missing = tmp_path / "nope.png"
+    r = CliRunner().invoke(main, ["calibrate", str(missing), "--axis", "x",
+                                   "--anchor", "px=0,v=0", "--anchor", "px=9,v=9",
+                                   "--json"])
+    assert r.exit_code == 1
+    env = json.loads(r.output)
+    assert env["error"]["code"] == "read_failed"
+
+
+def test_calibrate_fit_failed_log_nonpositive(tmp_path):
+    p = tmp_path / "f.png"
+    Image.fromarray(np.zeros((10, 10, 3), dtype=np.uint8)).save(p)
+    r = CliRunner().invoke(main, ["calibrate", str(p), "--axis", "y",
+                                   "--scale", "log",
+                                   "--anchor", "px=0,v=0", "--anchor", "px=9,v=9",
+                                   "--json"])
+    assert r.exit_code == 1
+    env = json.loads(r.output)
+    assert env["error"]["code"] == "fit_failed"
+
+
+def test_detect_ticks_read_failed(tmp_path):
+    missing = tmp_path / "nope.png"
+    r = CliRunner().invoke(main, ["detect-ticks", str(missing), "--axis", "x",
+                                   "--region", "0,0,10,10", "--json"])
+    assert r.exit_code == 1
+    env = json.loads(r.output)
+    assert env["error"]["code"] == "read_failed"

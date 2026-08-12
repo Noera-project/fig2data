@@ -51,17 +51,18 @@ def calibrate(ctx, path, axis, scale, anchors, unit, save_path, region_s, as_jso
         except ValueError as e:
             click.echo(ctx.obj["fmt"](error("fit_failed", str(e), str(e))))
             ctx.exit(1)
-        if unit:
-            at = at.model_copy(update={"unit": unit})
-        w, h = coreio.image_size(img)
-        image_ref = ImageRef(path=path, sha256=coreio.file_sha256(path),
-                             size=(w, h))
-        plot_region = _region(region_s) if region_s else None
-        doc = TransformDoc(image=image_ref, axes={axis: at},
-                           plot_region=plot_region)
-        if save_path:
-            Path(save_path).write_text(doc.model_dump_json(indent=2))
-        click.echo(ctx.obj["fmt"](ok({
-            "saved": save_path,
-            "axes": {axis: at.model_dump(mode="json")},
-        })))
+        else:
+            if unit:
+                at = at.model_copy(update={"unit": unit})
+            w, h = coreio.image_size(img)
+            image_ref = ImageRef(path=path, sha256=coreio.file_sha256(path),
+                                 size=(w, h))
+            plot_region = _region(region_s) if region_s else None
+            doc = TransformDoc(image=image_ref, axes={axis: at},
+                               plot_region=plot_region)
+            if save_path:
+                Path(save_path).write_text(doc.model_dump_json(indent=2))
+            click.echo(ctx.obj["fmt"](ok({
+                "saved": save_path,
+                "axes": {axis: at.model_dump(mode="json")},
+            })))
