@@ -75,9 +75,10 @@ def make_line_fixture(out_path, *, x_scale: Literal["linear", "log"] = "linear",
         # use transData for the value
         if axname == "x":
             px, _ = ax.transData.transform((v, 0))
+            return int(px)
         else:
-            _, px = ax.transData.transform((0, v))
-        return int(px)
+            _, py = ax.transData.transform((0, v))
+            return int(H - py)   # flip display-space (y up) to image-row (y down)
     ax_x_lo, ax_x_hi = x_range
     ax_y_lo, ax_y_hi = y_range
     anchors_x = [Anchor(px=value_to_px("x", ax_x_lo), v=ax_x_lo),
