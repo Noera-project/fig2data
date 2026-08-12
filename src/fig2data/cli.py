@@ -6,6 +6,10 @@ from fig2data import __version__
 from fig2data.commands import calibrate as _calibrate
 from fig2data.commands import detect_ticks as _detect_ticks
 from fig2data.commands import inspect as _inspect
+from fig2data.commands import mask_color as _mask_color
+from fig2data.commands import palette as _palette
+from fig2data.commands import points_from_mask as _points_from_mask
+from fig2data.commands import resample as _resample_cmd
 
 
 def _emit(envelope: dict) -> str:
@@ -24,6 +28,10 @@ def main(ctx):
 main.add_command(_inspect.inspect)
 main.add_command(_detect_ticks.detect_ticks)
 main.add_command(_calibrate.calibrate)
+main.add_command(_palette.palette)
+main.add_command(_mask_color.mask_color)
+main.add_command(_points_from_mask.points_from_mask)
+main.add_command(_resample_cmd.resample)
 
 
 if __name__ == "__main__":
